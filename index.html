@@ -6,196 +6,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400&subset=cyrillic&display=swap">
 <style>
-	html, body {
-		margin: 0;
-		height: 100%;
-		overflow: hidden;
-		background: #000;
-	}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+:root { --ar: 1.9; }
+#bg {
+  position: fixed; left: 0; right: 0; top: 50%;
+  height: calc(100vw / var(--ar));
+  transform: translateY(-50%);
+  background: url("background.jpg") center / 100% auto no-repeat;
+}
+#loading {
+  position: absolute; left: 0; right: 0; top: 70%;
+  text-align: center; pointer-events: none;
+  font-family: "Playfair Display", "Bodoni MT", Didot, Georgia, "Times New Roman", serif;
+  font-style: normal; font-size: clamp(11px, 1.05vw, 16px);
+  letter-spacing: 0.35em; padding-left: 0.35em;
+  text-transform: uppercase; color: #fff;
+  text-shadow: 0 1px 6px #000, 0 0 12px #000;
+  animation: pulse 3.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.65; } }
 
-	/* Форма кадра: ширина : высота. Картинка всегда на всю ширину экрана (боковых полос нет),
-	   а чёрные полосы остаются только сверху и снизу, как в кино.
-	   Чем БОЛЬШЕ число, тем толще чёрные полосы (2.35 - как в кино, 2.2 - толстые).
-	   Чем МЕНЬШЕ число, тем тоньше полосы и больше сама картинка (1.9 - сейчас, 1.8 - самые тонкие).
-	   Не ставьте меньше 1.8. */
-	:root { --ar: 1.9; }
-
-	/* Кадр по центру экрана на всю ширину; файл background.jpg лежит рядом с этим файлом */
-	#bg {
-		position: fixed;
-		left: 0;
-		right: 0;
-		top: 50%;
-		height: calc(100vw / var(--ar));
-		transform: translateY(-50%);
-		background: url("background.jpg") center / 100% auto no-repeat;
-	}
-
-	/* Надпись «Идёт загрузка» по центру под логотипом.
-	   Выше или ниже: меняйте top (в процентах от высоты картинки; 70% сейчас).
-	   Размер: font-size. Скорость мигания: 3.2s. Яркость: числа в opacity внутри @keyframes. */
-	#loading {
-		position: absolute;
-		left: 0;
-		right: 0;
-		top: 70%;
-		text-align: center;
-		pointer-events: none;
-		font-family: "Playfair Display", "Bodoni MT", Didot, Georgia, "Times New Roman", serif;
-		font-style: normal;
-		font-size: clamp(11px, 1.05vw, 16px);
-		letter-spacing: 0.35em;
-		padding-left: 0.35em; /* компенсирует пустой отступ после последней буквы, чтобы текст стоял строго по центру */
-		text-transform: uppercase;
-		color: #fff;
-		text-shadow: 0 1px 6px #000, 0 0 12px #000;
-		animation: pulse 3.2s ease-in-out infinite;
-	}
-	@keyframes pulse {
-		0%, 100% { opacity: 0.2; }
-		50%      { opacity: 0.65; }
-	}
-
-	/* Текст внизу по центру, в чёрной полосе под картинкой */
-	#tip {
-		position: fixed;
-		left: 50%;
-		bottom: 0;
-		transform: translateX(-50%);
-		width: 40vw;
-		height: max(calc((100vh - 100vw / var(--ar)) / 2), 56px);
-		box-sizing: border-box;
-		/* Текст прижат к верху нижней полосы (сразу под картинкой), чтобы не попадать под окно загрузки справа.
-		   Хотите ниже, увеличьте padding-top (например 24px); выше, уменьшите (но не меньше 4px). */
-		padding-top: 14px;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: flex-start;
-		text-align: center;
-		pointer-events: none;
-		opacity: 0;
-		text-shadow: 0 1px 6px #000, 0 0 12px #000;
-	}
-	#tip .tag {
-		font: 600 clamp(10px, 0.9vw, 14px) Arial, sans-serif;
-		letter-spacing: 0.25em;
-		color: #6fb9c8;
-		margin-bottom: 6px;
-	}
-	#tip .text {
-		font: italic clamp(14px, 1.45vw, 22px) / 1.35 Georgia, "Times New Roman", serif;
-		color: rgba(255, 255, 255, 0.88);
-	}
+/* Подсказка перенесена влево от логотипа. Тексты и шрифты исходника сохранены. */
+#tip {
+  position: absolute;
+  left: 13.4%;
+  top: 39%;
+  width: 37%;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: max-content 12px minmax(0, 1fr);
+  column-gap: 13px;
+  align-items: start;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 1px 6px #000, 0 0 12px #000;
+}
+#tip .tag {
+  font: 600 clamp(12px, 1vw, 15px) Arial, sans-serif;
+  letter-spacing: 0.08em;
+  color: #6fb9c8;
+  white-space: nowrap;
+}
+#tip .tag::after { content: ""; }
+#tip .text {
+  grid-column: 3;
+  font: italic clamp(18px, 1.55vw, 23px) / 1.28 Georgia, "Times New Roman", serif;
+  color: rgba(255, 255, 255, 0.9);
+}
+#tip .tag { position: relative; }
+#tip .tag::before {
+  content: "|";
+  position: absolute;
+  left: calc(100% + 7px);
+  top: -1px;
+  color: #6fb9c8;
+  font: italic clamp(18px, 1.55vw, 23px) / 1.1 Georgia, "Times New Roman", serif;
+}
+@media (max-width: 900px) {
+  #tip { left: 8%; width: 40%; top: 38%; column-gap: 10px; }
+  #tip .text { font-size: clamp(15px, 1.8vw, 20px); }
+}
 </style>
 </head>
 <body>
-	<div id="bg"><div id="loading">Идёт загрузка</div></div>
+<div id="bg">
+  <div id="loading">Идёт загрузка</div>
+  <div id="tip"><div class="tag" id="tipTag"></div><div class="text" id="tipText"></div></div>
+</div>
 
-	<!-- Цитаты, слухи и советы по кругу -->
-	<div id="tip"><div class="tag" id="tipTag"></div><div class="text" id="tipText"></div></div>
-
-	<!-- Музыка (файл music.mp3 лежит рядом с этим файлом), играет по кругу -->
-	<audio id="music" src="music.mp3" autoplay loop preload="auto"></audio>
-
+<audio id="music" src="music.mp3" autoplay loop preload="auto"></audio>
 <script>
-	var music = document.getElementById("music");
+var music = document.getElementById("music");
+music.volume = 0.2;
+function start() {
+  var p = music.play();
+  if (p && p.catch) p.catch(function () {});
+}
+start();
+var tries = 0;
+var retry = setInterval(function () {
+  if (!music.paused || ++tries > 60) { clearInterval(retry); return; }
+  start();
+}, 1000);
+function GameDetails() { if (music.paused) start(); }
+function DownloadingFile() { if (music.paused) start(); }
+function SetStatusChanged() { if (music.paused) start(); }
+function firstGesture() { if (music.paused) start(); }
+["click", "keydown", "touchstart"].forEach(function (name) {
+  document.addEventListener(name, firstGesture);
+});
 
-	music.volume = 0.2; // громкость от 0 до 1 (0.3 = 30%)
+// Оригинальные 22 подсказки из исходного index.html — тексты не переписывались.
+var TIPS = [
+  ["ГОРОД", "В Либерти ночь длинная, а память у города ещё длиннее."],
+  ["ГОРОД", "Кофе в этом городе горький. Но новости горче."],
+  ["ГОРОД", "Город не спит. Он просто притворяется, чтобы ты расслабился."],
+  ["ГОРОД", "Если в переулке подозрительно тихо, значит, кто-то уже всё видел."],
+  ["ГОРОД", "Деньги приходят и уходят. Репутация остаётся и работает на тебя. Или против."],
+  ["ГОРОД", "Хороший адвокат стоит дороже хорошего пистолета и никогда не промахивается."],
+  ["ГОРОД", "Тот, кто громко обещает, редко держит слово. Тот, кто молчит, обычно уже всё сделал."],
+  ["СЛУХ", "Говорят, у порта по ночам видели чёрную машину без номеров. Утром её там уже не было."],
+  ["СЛУХ", "Говорят, в каждом квартале есть человек, который знает про всех всё. Обычно он владелец закусочной."],
+  ["СЛУХ", "Говорят, ломбардщики знают цену всему, кроме совести."],
+  ["СЛУХ", "Говорят, в этом городе можно потерять всё за одну ночь и найти за одно утро."],
+  ["СЛУХ", "Говорят, самые важные разговоры в городе начинаются со слов «просто мимо проходил»."],
+  ["СОВЕТ", "Играй персонажа так, будто у него есть мама, долги и привычка опаздывать."],
+  ["СОВЕТ", "Хорошая отыгровка заразна. Начни первым."],
+  ["СОВЕТ", "Ты не обязан быть героем. Но быть интересным обязан."],
+  ["СОВЕТ", "Перед тем как всё испортить, подумай: а у этой сцены есть красивое продолжение?"],
+  ["СОВЕТ", "Незнакомец в переулке не враг и не друг. Это начало истории."],
+  ["СОВЕТ", "Не знаешь, что сказать? Спроси про погоду. В Либерти это всегда начало серьёзного разговора."],
+  ["ФАКТ", "Статую Счастья подарила Либерти-Сити Франция. Её открыли в 1886 году."],
+  ["ФАКТ", "Здание «Цирконий» меньше года было самым высоким зданием в городе, пока в 1931 году не построили Роттердам-тауэр."],
+  ["ФАКТ", "В 1884 году по Брокерскому мосту провели слонов, чтобы доказать горожанам, что он выдержит."],
+  ["ФАКТ", "Метро в Либерти открылось в 1879 году и с тех пор не прекращало опаздывать."]
+];
 
-	function start() {
-		var p = music.play();
-		if (p && p.catch) p.catch(function () {});
-	}
-
-	// пробуем запустить сразу
-	start();
-
-	// повторные попытки автозапуска (в игре страница бывает готова к звуку не сразу)
-	var tries = 0;
-	var retry = setInterval(function () {
-		if (!music.paused || ++tries > 60) {
-			clearInterval(retry);
-			return;
-		}
-		start();
-	}, 1000);
-
-	// GMod сообщает странице о ходе загрузки: используем это как ещё один повод запустить музыку
-	function GameDetails() { if (music.paused) start(); }
-	function DownloadingFile() { if (music.paused) start(); }
-	function SetStatusChanged() { if (music.paused) start(); }
-
-	// Обычные браузеры запрещают автозвук: тогда музыка стартует при первом клике или нажатии клавиши
-	function firstGesture() {
-		if (music.paused) start();
-	}
-	["click", "keydown", "touchstart"].forEach(function (name) {
-		document.addEventListener(name, firstGesture);
-	});
-
-	// ------------------------------------------------------------------
-	// Тексты на загрузочном экране. Формат строки:  ["МЕТКА", "Текст"],
-	// Добавляйте и удаляйте строки как угодно. Внутри текста не используйте прямые кавычки ",
-	// вместо них пишите «ёлочки».
-	// ------------------------------------------------------------------
-	var TIPS = [
-		["ГОРОД",  "В Либерти ночь длинная, а память у города ещё длиннее."],
-		["ГОРОД",  "Кофе в этом городе горький. Но новости горче."],
-		["ГОРОД",  "Город не спит. Он просто притворяется, чтобы ты расслабился."],
-		["ГОРОД",  "Если в переулке подозрительно тихо, значит, кто-то уже всё видел."],
-		["ГОРОД",  "Деньги приходят и уходят. Репутация остаётся и работает на тебя. Или против."],
-		["ГОРОД",  "Хороший адвокат стоит дороже хорошего пистолета и никогда не промахивается."],
-		["ГОРОД",  "Тот, кто громко обещает, редко держит слово. Тот, кто молчит, обычно уже всё сделал."],
-
-		["СЛУХ",   "Говорят, у порта по ночам видели чёрную машину без номеров. Утром её там уже не было."],
-		["СЛУХ",   "Говорят, в каждом квартале есть человек, который знает про всех всё. Обычно он владелец закусочной."],
-		["СЛУХ",   "Говорят, ломбардщики знают цену всему, кроме совести."],
-		["СЛУХ",   "Говорят, в этом городе можно потерять всё за одну ночь и найти за одно утро."],
-		["СЛУХ",   "Говорят, самые важные разговоры в городе начинаются со слов «просто мимо проходил»."],
-
-		["СОВЕТ",  "Играй персонажа так, будто у него есть мама, долги и привычка опаздывать."],
-		["СОВЕТ",  "Хорошая отыгровка заразна. Начни первым."],
-		["СОВЕТ",  "Ты не обязан быть героем. Но быть интересным обязан."],
-		["СОВЕТ",  "Перед тем как всё испортить, подумай: а у этой сцены есть красивое продолжение?"],
-		["СОВЕТ",  "Незнакомец в переулке не враг и не друг. Это начало истории."],
-		["СОВЕТ",  "Не знаешь, что сказать? Спроси про погоду. В Либерти это всегда начало серьёзного разговора."],
-
-		["ФАКТ",   "Статую Счастья подарила Либерти-Сити Франция. Её открыли в 1886 году."],
-		["ФАКТ",   "Здание «Цирконий» меньше года было самым высоким зданием в городе, пока в 1931 году не построили Роттердам-тауэр."],
-		["ФАКТ",   "В 1884 году по Брокерскому мосту провели слонов, чтобы доказать горожанам, что он выдержит."],
-		["ФАКТ",   "Метро в Либерти открылось в 1879 году и с тех пор не прекращало опаздывать."]
-	];
-
-	var tipBox = document.getElementById("tip");
-	var tipTag = document.getElementById("tipTag");
-	var tipText = document.getElementById("tipText");
-
-	function shuffle(a) {
-		for (var i = a.length - 1; i > 0; i--) {
-			var j = Math.floor(Math.random() * (i + 1));
-			var t = a[i]; a[i] = a[j]; a[j] = t;
-		}
-		return a;
-	}
-
-	var order = shuffle(TIPS.slice());
-	var tipIndex = 0;
-
-	function showNextTip() {
-		var t = order[tipIndex % order.length];
-		tipIndex++;
-
-		// текст меняется мгновенно, без плавного появления и исчезновения
-		tipTag.textContent = t[0];
-		tipText.textContent = t[1];
-		tipBox.style.opacity = 1;
-
-		// чем длиннее текст, тем дольше он висит: 3500 мс + 50 мс на каждую букву (1000 мс = 1 секунда)
-		setTimeout(showNextTip, 3500 + t[1].length * 50);
-	}
-
-	setTimeout(showNextTip, 600);
+var tipBox = document.getElementById("tip");
+var tipTag = document.getElementById("tipTag");
+var tipText = document.getElementById("tipText");
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+var order = shuffle(TIPS.slice());
+var tipIndex = 0;
+function showNextTip() {
+  var t = order[tipIndex % order.length];
+  tipIndex++;
+  tipTag.textContent = t[0];
+  tipText.textContent = t[1];
+  tipBox.style.opacity = 1;
+  setTimeout(showNextTip, 3500 + t[1].length * 50);
+}
+setTimeout(showNextTip, 600);
 </script>
 </body>
 </html>
