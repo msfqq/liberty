@@ -51,6 +51,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
 }
 #tip .tag::after { content: ""; }
 #tip .text {
+  display: block;
+  max-width: 280px;
+  line-height: 1.25;
+  overflow-wrap: break-word;
   grid-column: 3;
   font: italic clamp(18px, 1.55vw, 23px) / 1.28 Georgia, "Times New Roman", serif;
   color: rgba(190, 200, 205, 0.65);
